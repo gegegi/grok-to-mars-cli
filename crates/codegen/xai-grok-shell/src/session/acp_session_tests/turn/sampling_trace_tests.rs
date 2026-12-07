@@ -36,6 +36,7 @@ fn sampling_request_header_carries_the_turn_trace_id() {
                         None,
                         None,
                         &mut length_salvage::LengthSalvage::new(None),
+                        None,
                         &mut Default::default(),
                     )
                     .instrument(turn_root),

@@ -1,6 +1,5 @@
 use std::path::Path;
 use std::process::Command;
-
 fn git_stdout(args: &[&str]) -> Option<String> {
     Command::new("git")
         .args(args)
@@ -10,7 +9,6 @@ fn git_stdout(args: &[&str]) -> Option<String> {
         .and_then(|o| String::from_utf8(o.stdout).ok())
         .map(|s| s.trim().to_string())
 }
-
 fn main() {
     println!("cargo:rerun-if-env-changed=GROK_VERSION");
     println!("cargo:rerun-if-changed=../../../GTM_VERSION");
@@ -26,26 +24,22 @@ fn main() {
     for path in watch_paths.iter().filter(|p| Path::new(p).exists()) {
         println!("cargo:rerun-if-changed={path}");
     }
-
     let commit = git_stdout(&["rev-parse", "HEAD"])
         .map(|s| s.chars().take(12).collect::<String>())
         .filter(|s| s.len() == 12)
         .unwrap_or_else(|| "unknown".to_string());
-
     let version = std::env::var("GROK_VERSION")
         .or_else(|_| std::env::var("CARGO_PKG_VERSION"))
         .unwrap_or_else(|_| "0.0.0".to_string());
-
     println!("cargo:rustc-env=VERSION_WITH_COMMIT={version} ({commit})");
 
     // GTM overlay: gtm-version — independent of grok-build CARGO_PKG_VERSION.
-    let gtm_version = std::fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../GTM_VERSION"),
-    )
-    .ok()
-    .map(|s| s.trim().to_string())
-    .filter(|s| !s.is_empty())
-    .unwrap_or_else(|| "0.0.0".to_string());
+    let gtm_version =
+        std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../GTM_VERSION"))
+            .ok()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "0.0.0".to_string());
     println!("cargo:rustc-env=GTM_VERSION_WITH_COMMIT={gtm_version} ({commit})");
 
     // grove-projfs imports `ProjectedFSLib.dll`, absent until `Client-ProjFS` is
